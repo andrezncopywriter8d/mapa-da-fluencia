@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <circle cx="80" cy="80" r="76" fill="#FFFDF2" stroke="#111111" stroke-width="3"/>
+  <circle cx="80" cy="80" r="66" fill="#111111"/>
+  <circle cx="80" cy="80" r="59" stroke="#FFDC00" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="80" y="48" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#FFDC00" letter-spacing="2">GARANTIA</text>
+  <text x="80" y="95" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="52" font-weight="900" fill="#FFFFFF">7</text>
+  <text x="80" y="114" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#FFDC00" letter-spacing="2.5">DIAS</text>
+  <rect x="14" y="126" width="132" height="24" rx="12" fill="#16A34A"/>
+  <text x="80" y="141.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF" letter-spacing="0.6">100% RISCO ZERO</text>
+</svg>
