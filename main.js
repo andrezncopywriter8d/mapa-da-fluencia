@@ -1,21 +1,11 @@
 /* ==========================================================================
    MAPA DA FLUÊNCIA — KIT +300 MAPAS MENTAIS DE INGLÊS
-   JS leve e rápido: Data dinâmica, Explorador CEFR A1-C2 (310 mapas),
-   Lightbox, Repasse de UTMs para Checkout e Toast Verificado
+   JS leve e rápido: Explorador CEFR A1-C2 (310 mapas),
+   Lightbox, Repasse de UTMs para Checkout
    ========================================================================== */
 
 (function () {
   'use strict';
-
-  /* 1. Data dinâmica na faixa promocional */
-  const promoDateEl = document.getElementById('promo-date');
-  if (promoDateEl) {
-    const now = new Date();
-    const dd = String(now.getDate()).padStart(2, '0');
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const yyyy = now.getFullYear();
-    promoDateEl.textContent = `${dd}/${mm}/${yyyy}`;
-  }
 
   /* 2. Dados completos dos 310 Mapas Mentais (A1 a C2) */
   const CEFR_DATA = {
@@ -165,70 +155,86 @@
     });
   });
 
-  /* 4. Repasse automático de UTMs para o checkout */
-  const params = new URLSearchParams(window.location.search);
-  const utmKeys = ['utm_source', 'utm_campaign', 'utm_medium', 'utm_content', 'utm_term', 'fbclid', 'gclid'];
-  if (utmKeys.some((k) => params.get(k))) {
-    document.querySelectorAll('a[data-checkout="true"]').forEach((link) => {
-      try {
-        const url = new URL(link.href);
-        utmKeys.forEach((k) => {
-          const v = params.get(k);
-          if (v) url.searchParams.set(k, v);
-        });
-        link.href = url.toString();
-      } catch (_) {}
-    });
-  }
-
-  /* 5. Toast discreto de compra verificada (nunca cobre Hero, Oferta ou Rodapé) */
-  const toast = document.getElementById('purchase-toast');
-  const toastName = document.getElementById('toast-name');
-  const toastTime = document.getElementById('toast-time');
-  const toastClose = document.getElementById('toast-close');
-  let dismissed = false;
-  const visibleProtected = new Set();
-
-  const BUYERS = [
-    { name: 'Julia L.', time: 'há 2 minutos' },
-    { name: 'Mariana S.', time: 'há 4 minutos' },
-    { name: 'Lucas F.', time: 'há 6 minutos' },
-    { name: 'Camila R.', time: 'há 9 minutos' },
-    { name: 'Rafael M.', time: 'há 12 minutos' }
-  ];
-
-  if (toast && toastClose) {
-    const protectedEls = document.querySelectorAll('#oferta, #oferta-final, footer');
-    if (protectedEls.length && 'IntersectionObserver' in window) {
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) visibleProtected.add(e.target);
-            else visibleProtected.delete(e.target);
-          });
-          if (visibleProtected.size > 0) toast.classList.remove('is-visible');
-        },
-        { threshold: 0.08 }
-      );
-      protectedEls.forEach((el) => obs.observe(el));
+  const pixelId = '1181139254665216';
+  const product = {
+    content_ids: ['219896'],
+    content_type: 'product',
+    content_name: 'Mapa da Fluência',
+    currency: 'BRL',
+    value: 37.90
+  };
+  const consentKey = 'mapa_meta_consent_v1';
+  let tracking = false;
+  function startPixel() {
+    if (tracking) return;
+    tracking = true;
+    if (!window.fbq) {
+      const pixel = function (...args) {
+        if (pixel.callMethod) pixel.callMethod(...args);
+        else pixel.queue.push(args);
+      };
+      pixel.queue = [];
+      pixel.push = pixel;
+      pixel.loaded = true;
+      pixel.version = '2.0';
+      window.fbq = window._fbq = pixel;
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.append(script);
     }
-
-    toastClose.addEventListener('click', () => {
-      dismissed = true;
-      toast.classList.remove('is-visible');
-    });
-
-    let i = 0;
-    const triggerToast = () => {
-      if (dismissed || visibleProtected.size > 0 || window.scrollY < 480) return;
-      const b = BUYERS[i++ % BUYERS.length];
-      if (toastName) toastName.textContent = b.name;
-      if (toastTime) toastTime.textContent = b.time;
-      toast.classList.add('is-visible');
-      setTimeout(() => toast.classList.remove('is-visible'), 4400);
-    };
-
-    setTimeout(triggerToast, 8000);
-    setInterval(triggerToast, 22000);
+    window.fbq('consent', 'grant');
+    window.fbq('set', 'autoConfig', false, pixelId);
+    window.fbq('init', pixelId);
+    window.fbq('trackSingle', pixelId, 'PageView');
+    window.fbq('trackSingle', pixelId, 'ViewContent', product);
   }
+
+  const preferences = document.createElement('button');
+  preferences.textContent = 'Preferências de cookies';
+  preferences.style.cssText = 'background:none;color:inherit;border:none;text-decoration:underline;cursor:pointer';
+  document.querySelector('footer .footer-links').append(preferences);
+  const notice = document.createElement('aside');
+  notice.setAttribute('aria-label', 'Cookies de publicidade');
+  notice.style.cssText = 'position:fixed;z-index:9999;bottom:12px;left:12px;right:12px;max-width:490px;margin:auto;padding:16px;background:#191919;color:white;border-radius:14px;font:14px/1.5 Inter,sans-serif;box-shadow:0 4px 24px #0004';
+  notice.textContent = 'Podemos usar o Pixel da Meta para medir visitas e cliques no checkout e personalizar anúncios? Você pode mudar sua escolha no rodapé.';
+  const actions = document.createElement('div');
+  notice.append(actions);
+  for (const choice of ['Recusar', 'Aceitar']) {
+    const button = document.createElement('button');
+    button.textContent = choice;
+    button.style.cssText = 'margin:12px 12px 0 0;padding:10px 18px;background:white;color:#111;border:0;border-radius:8px;font-weight:600;cursor:pointer';
+    button.onclick = () => {
+      try { localStorage.setItem(consentKey, choice); } catch {}
+      notice.hidden = true;
+      if (choice === 'Aceitar') startPixel();
+      else if (tracking) {
+        window.fbq('consent', 'revoke');
+        location.reload();
+      }
+    };
+    actions.append(button);
+  }
+  document.body.append(notice);
+  preferences.onclick = () => { notice.hidden = false; };
+  let saved;
+  try { saved = localStorage.getItem(consentKey); } catch {}
+  notice.hidden = Boolean(saved);
+  if (saved === 'Aceitar') startPixel();
+
+  const oferta = window.oferta;
+  if (!oferta?.ativa || !/^https:\/\/(?:[a-z0-9-]+\.)*greenn\.com\.br\//i.test(oferta.checkout)) return;
+  const params = new URLSearchParams(location.search);
+  const checkout = new URL(oferta.checkout);
+  for (const key of ['utm_source','utm_campaign','utm_medium','utm_content','utm_term','utm_id','fbclid','gclid']) {
+    if (params.get(key)) checkout.searchParams.set(key, params.get(key));
+  }
+  document.querySelectorAll('a[data-checkout="true"]').forEach(link => {
+    link.href = checkout.href;
+    link.addEventListener('click', () => {
+      if (tracking) window.fbq('trackSingle', pixelId, 'InitiateCheckout', { ...product, num_items: 1 });
+    });
+    link.removeAttribute('aria-disabled');
+    link.textContent = 'Quero adquirir agora — R$ 37,90';
+  });
 })();
