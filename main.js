@@ -163,7 +163,6 @@
     currency: 'BRL',
     value: 37.90
   };
-  const consentKey = 'mapa_meta_consent_v1';
   let tracking = false;
   function startPixel() {
     if (tracking) return;
@@ -183,44 +182,12 @@
       script.src = 'https://connect.facebook.net/en_US/fbevents.js';
       document.head.append(script);
     }
-    window.fbq('consent', 'grant');
     window.fbq('set', 'autoConfig', false, pixelId);
     window.fbq('init', pixelId);
     window.fbq('trackSingle', pixelId, 'PageView');
     window.fbq('trackSingle', pixelId, 'ViewContent', product);
   }
-
-  const preferences = document.createElement('button');
-  preferences.textContent = 'Preferências de cookies';
-  preferences.style.cssText = 'background:none;color:inherit;border:none;text-decoration:underline;cursor:pointer';
-  document.querySelector('footer .footer-links').append(preferences);
-  const notice = document.createElement('aside');
-  notice.setAttribute('aria-label', 'Cookies de publicidade');
-  notice.style.cssText = 'position:fixed;z-index:9999;bottom:12px;left:12px;right:12px;max-width:490px;margin:auto;padding:16px;background:#191919;color:white;border-radius:14px;font:14px/1.5 Inter,sans-serif;box-shadow:0 4px 24px #0004';
-  notice.textContent = 'Podemos usar o Pixel da Meta para medir visitas e cliques no checkout e personalizar anúncios? Você pode mudar sua escolha no rodapé.';
-  const actions = document.createElement('div');
-  notice.append(actions);
-  for (const choice of ['Recusar', 'Aceitar']) {
-    const button = document.createElement('button');
-    button.textContent = choice;
-    button.style.cssText = 'margin:12px 12px 0 0;padding:10px 18px;background:white;color:#111;border:0;border-radius:8px;font-weight:600;cursor:pointer';
-    button.onclick = () => {
-      try { localStorage.setItem(consentKey, choice); } catch {}
-      notice.hidden = true;
-      if (choice === 'Aceitar') startPixel();
-      else if (tracking) {
-        window.fbq('consent', 'revoke');
-        location.reload();
-      }
-    };
-    actions.append(button);
-  }
-  document.body.append(notice);
-  preferences.onclick = () => { notice.hidden = false; };
-  let saved;
-  try { saved = localStorage.getItem(consentKey); } catch {}
-  notice.hidden = Boolean(saved);
-  if (saved === 'Aceitar') startPixel();
+  startPixel();
 
   const oferta = window.oferta;
   if (!oferta?.ativa || !/^https:\/\/(?:[a-z0-9-]+\.)*greenn\.com\.br\//i.test(oferta.checkout)) return;
