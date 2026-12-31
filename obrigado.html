@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compra Aprovada — Mapa da Fluência</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Inter', -apple-system, sans-serif; background: #080808; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+    .card { max-width: 560px; width: 100%; background: #141414; border: 1px solid #262626; border-radius: 20px; padding: 34px 28px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .check { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 999px; background: rgba(34,197,94,0.15); border: 2px solid #22c55e; color: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; }
+    .eyebrow { color: #22c55e; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px; }
+    h1 { margin: 0 0 12px; font-size: 26px; font-weight: 900; line-height: 1.2; }
+    p { margin: 0 0 16px; color: #b3b3b3; font-size: 15px; line-height: 1.6; }
+    .box { background: #1c1c1c; border: 1px solid #2b2b2b; border-radius: 12px; padding: 16px; text-align: left; margin: 20px 0; font-size: 13.5px; color: #e4e4e7; line-height: 1.6; }
+    .box strong { color: #fff; }
+    .btn { display: inline-block; width: 100%; padding: 16px 24px; border-radius: 12px; background: #e50914; color: #fff; font-size: 16px; font-weight: 800; text-decoration: none; transition: opacity .15s; }
+    .btn:hover { opacity: 0.92; }
+    .meta { margin-top: 18px; font-size: 12.5px; color: #737373; }
+    .meta a { color: #b3b3b3; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="check">✓</div>
+    <p class="eyebrow">Pagamento aprovado</p>
+    <h1>Bem-vindo(a) ao Mapa da Fluência!</h1>
+    <p>Seu acesso vitalício já foi liberado e enviado automaticamente para o e-mail informado na compra.</p>
+    <div class="box">
+      <strong>Como entrar agora:</strong><br>
+      1. Abra sua caixa de entrada e procure o e-mail de <strong>acesso@mapadafluencia.site</strong> (verifique também Promoções ou Spam).<br>
+      2. Clique no botão <strong>"Criar minha senha e acessar agora"</strong>.<br>
+      3. Ou acesse direto a área de membros abaixo e toque em <em>"Reenviar link de acesso"</em>.
+    </div>
+    <a class="btn" href="https://app.mapadafluencia.site/#login">Acessar minha Área de Membros →</a>
+    <p class="meta" id="order-meta">
+      Precisa de ajuda? Escreva para <a href="mailto:contatomapadafluenciabr@gmail.com">contatomapadafluenciabr@gmail.com</a>.
+    </p>
+  </main>
+  <script>
+    const pid = new URLSearchParams(location.search).get('payment_id');
+    if (pid) {
+      const m = document.getElementById('order-meta');
+      m.innerHTML = 'Pedido #' + String(pid).replace(/[^0-9]/g, '') + ' • ' + m.innerHTML;
+    }
+  </script>
+</body>
+</html>

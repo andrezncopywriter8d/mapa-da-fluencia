@@ -1,5 +1,5 @@
-// Libere a oferta apenas depois dos testes de entrega e da configuração do Pixel.
+// Oferta ativa — Checkout Bricks integrado (Mercado Pago) no próprio domínio
 window.oferta = Object.freeze({
-  checkout: 'https://payfast.greenn.com.br/219896/offer/GWNZ1q',
-  ativa: false
+  checkout: '/checkout.html',
+  ativa: true
 });

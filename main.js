@@ -190,14 +190,15 @@
   startPixel();
 
   const oferta = window.oferta;
-  if (!oferta?.ativa || !/^https:\/\/(?:[a-z0-9-]+\.)*greenn\.com\.br\//i.test(oferta.checkout)) return;
+  if (!oferta?.ativa || !oferta.checkout) return;
   const params = new URLSearchParams(location.search);
-  const checkout = new URL(oferta.checkout);
+  const checkout = new URL(oferta.checkout, location.origin);
   for (const key of ['utm_source','utm_campaign','utm_medium','utm_content','utm_term','utm_id','fbclid','gclid']) {
     if (params.get(key)) checkout.searchParams.set(key, params.get(key));
   }
   document.querySelectorAll('a[data-checkout="true"]').forEach(link => {
     link.href = checkout.href;
+    link.removeAttribute('target');
     link.addEventListener('click', () => {
       if (tracking) window.fbq('trackSingle', pixelId, 'InitiateCheckout', { ...product, num_items: 1 });
     });
