@@ -445,6 +445,15 @@
 
             const eventId = `purchase_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
             const idempotencyKey = (crypto.randomUUID && crypto.randomUUID()) || eventId;
+            const getCookie = (n) => {
+              const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+              return m ? decodeURIComponent(m[1]) : '';
+            };
+            const metaBrowser = {
+              fbp: getCookie('_fbp'),
+              fbc: getCookie('_fbc') || (utms.fbclid ? `fb.1.${Date.now()}.${utms.fbclid}` : ''),
+              user_agent: navigator.userAgent || '',
+            };
 
             const res = await fetch(`${cfg.pagamento.apiBase}/mp-create-payment`, {
               method: 'POST',
@@ -454,6 +463,7 @@
                 customer,
                 orderBumps: Array.from(selectedBumpIds),
                 utms,
+                metaBrowser,
                 eventId,
                 idempotencyKey,
               }),
