@@ -1,101 +1,119 @@
 /**
  * ============================================================================
- * CONFIGURAÇÃO PERSONALIZÁVEL DO CHECKOUT — MAPA DA FLUÊNCIA (MERCADO PAGO BRICKS)
+ * CHECKOUT PERSONALIZÁVEL — MAPA DA FLUÊNCIA (MODELADO NO ESTILO GREENN + MP BRICKS)
  * ============================================================================
- * Edite qualquer texto, cor, bloco, ordem de seções ou Order Bump abaixo.
- * Não é preciso mexer na lógica de pagamento em checkout.js.
+ * Você pode alterar cores, fontes, textos, timer, dados do produtor, CNPJ,
+ * parcelas (12x) e Order Bumps diretamente aqui, sem mexer em checkout.js.
  */
 window.CHECKOUT_CONFIG = {
-  // 1. ESTRUTURA (ligue/desligue blocos ou mude o layout)
+  // 1. ESTRUTURA (ligue/desligue qualquer seção)
   estrutura: {
     mostrarBarraTopo: true,
     mostrarTimer: true,
-    minutosTimer: 15,
-    mostrarResumoProduto: true,
-    mostrarEntregaveis: true,
+    minutosTimer: 12,
     mostrarOrderBumps: true,
     mostrarGarantia: true,
-    mostrarSelosSeguranca: true,
-    posicaoResumo: 'direita', // 'direita' | 'esquerda'
-    pedirWhatsapp: true,
+    mostrarRodapeSeguranca: true,
+    pedirTelefone: true,
+    pedirCpf: true,
   },
 
-  // 2. APARÊNCIA E CORES (altere livremente)
+  // 2. CORES E ESTILO (idênticos ao modelo de referência da Greenn)
   tema: {
-    corFundo: '#f5f5f7',
-    corCard: '#ffffff',
-    corBorda: '#e4e4e7',
-    corTexto: '#111827',
-    corTextoSecundario: '#52525b',
-    corDestaque: '#e50914',     // Vermelho Mapa da Fluência
-    corBotao: '#16a34a',        // Verde alta conversão (Pix / Ação)
-    corBarraTopo: '#111111',
-    corTextoBarraTopo: '#ffffff',
-    brickTheme: 'default',      // 'default' | 'dark' | 'flat' | 'bootstrap'
+    corFundo: '#fafafb',          // Fundo claro clean
+    corCard: '#ffffff',           // Cards brancos
+    corBorda: '#e4e4e7',          // Borda sutil
+    corTexto: '#18181b',          // Texto principal escuro
+    corTextoSecundario: '#71717a',// Texto auxiliar
+    corPrincipal: '#3886f9',      // Azul principal (passos 01/02, barra COMPRA 100% SEGURA, botão)
+    corBarraTopo: '#ff0c37',      // Faixa vermelha de urgência no topo
+    corBumpOuro: '#e6af0c',       // Dourado dos cards de Order Bump (header + borda tracejada 3px)
+    corLinkLegal: '#16a34a',      // Verde dos links Termos de Uso / Políticas
+    brickTheme: 'default',        // 'default' | 'dark' | 'flat' | 'bootstrap'
   },
 
-  // 3. TEXTOS DO TOPO
+  // 3. FAIXA VERMELHA DE URGÊNCIA NO TOPO
   barraTopo: {
-    texto: 'Oferta especial de lançamento • Acesso vitalício liberado imediatamente após a aprovação',
-  },
-  cabecalho: {
-    marca: 'MAPA DA FLUÊNCIA',
-    seloSeguro: 'Ambiente 100% seguro • Mercado Pago',
+    titulo: 'Aproveite a Oferta!',
+    subtitulo: 'Oferta especial com acesso vitalício se encerrando!',
   },
 
-  // 4. PRODUTO PRINCIPAL
-  // Obs.: o preço oficial cobrado no servidor (R$ 37,90) fica protegido em mp-create-payment.
+  // 4. PRODUTO PRINCIPAL + EXIBIÇÃO 12X
   produto: {
     id: 'mapa_da_fluencia',
-    nome: 'Mapa da Fluência — Acesso Vitalício',
-    subtitulo: 'Sistema de Ancoragem Visual • 310 Mapas Mentais (A1 ao C2)',
+    nome: 'Mapa da Fluência — 310 Mapas Mentais de Inglês',
     imagem: 'assets/mapa_1.jpg?v=5',
     preco: 37.90,
-    precoDe: 97.00,
-    badge: '61% OFF',
-    entregaveis: [
-      '310 mapas mentais visuais (A1 ao C2) em aulas guiadas',
-      '310 áudios neurais de pronúncia nos exemplos',
-      'Pack Livro pronto para imprimir e encadernar',
-      'Biblioteca com 82 livros digitais + 82 audiobooks MP3',
-      '500 frases com pronúncia + 100 phrasal verbs + 150 expressões',
-      'Rota da Fluência (plano diário de 310 dias)',
-    ],
+    parcelasExibicao: 12,
+    fatorParcela12x: 0.102902, // ~3,39% a.m. → R$ 37,90 = 12x de R$ 3,90
+    garantia: '7 dias de garantia',
+    autor: 'Mapa da Fluência',
+    emailSuporte: 'contatomapadafluenciabr@gmail.com',
+    entrega: 'Acesso imediato por e-mail',
   },
 
-  // 5. ORDER BUMPS (mude "ativo: true" quando quiser oferecer adicionais no checkout)
+  // 5. ORDER BUMPS ("Aproveite e Compre Junto:") — 100% sincronizados com o Mercado Pago
+  // Mude "ativo: false" em qualquer item que queira ocultar.
   orderBumps: [
     {
-      id: 'bump_pack_deluxe',
-      ativo: false,
-      badge: 'OFERTA ÚNICA',
-      titulo: 'Guia de Revisão Acelerada 30 Dias (Checklist Imprimível)',
-      descricao: 'Cronograma impresso passo a passo para revisar os principais tópicos em 3 minutos por dia.',
+      id: 'bump_exercicios_a1_a2',
+      ativo: true,
+      titulo: '100 Exercícios de Inglês A1–A2',
+      descricao:
+        'Pratique tudo o que aprendeu nos mapas mentais com exercícios de gramática, vocabulário, leitura e formação de frases. Fixe o conteúdo com atividades organizadas por nível e avance no inglês com muito mais segurança.',
+      imagem: 'assets/mapa_2.jpg?v=5',
       preco: 14.90,
+      ctaHeader: 'Sim, desejo adicionar!',
     },
     {
-      id: 'bump_ingles_viagem',
-      ativo: false,
-      badge: 'MAIS VENDIDO',
-      titulo: 'Pack Express Inglês para Viagens e Entrevistas',
-      descricao: 'Roteiros prontos de aeroporto, hotel, restaurante e perguntas reais de entrevistas.',
-      preco: 19.90,
+      id: 'bump_exercicios_b1_b2',
+      ativo: true,
+      titulo: '100 Exercícios de Inglês B1–B2',
+      descricao:
+        'Treine estruturas intermediárias, conversação do dia a dia e interpretação de textos com 100 atividades práticas com gabarito comentado para consolidar sua autonomia no idioma.',
+      imagem: 'assets/mapa_3.jpg?v=5',
+      preco: 14.90,
+      ctaHeader: 'Sim, desejo adicionar!',
+    },
+    {
+      id: 'bump_exercicios_c1_c2',
+      ativo: true,
+      titulo: '100 Exercícios de Inglês C1–C2',
+      descricao:
+        'Domine nuances avançadas, expressões idiomáticas e vocabulário profissional com 100 exercícios de fixação de nível avançado prontos para revisão rápida.',
+      imagem: 'assets/mapa_4.jpg?v=5',
+      preco: 14.90,
+      ctaHeader: 'Sim, desejo adicionar!',
+    },
+    {
+      id: 'bump_pronuncia_guiada',
+      ativo: true,
+      titulo: 'Guia Prático de Pronúncia & Shadowing (Áudio + PDF)',
+      descricao:
+        'Treine sua pronúncia com a técnica de Shadowing. Ouça, repita e acompanhe frases reais em inglês para desenvolver uma fala mais natural, melhorar o ritmo e ganhar confiança ao conversar.',
+      imagem: 'assets/mapa_did.jpg?v=5',
+      preco: 17.90,
+      ctaHeader: 'Sim, desejo adicionar!',
     },
   ],
 
-  // 6. BLOCO DE GARANTIA
-  garantia: {
-    titulo: 'Garantia Incondicional de 7 Dias',
-    texto: 'Acesse a plataforma, teste os mapas, PDFs e áudios. Se não gostar por qualquer motivo, devolvemos 100% do seu valor sem burocracia.',
+  // 6. RODAPÉ VERIFICADO, TERMOS, POLÍTICAS E CNPJ (edite seu CNPJ se desejar)
+  rodape: {
+    processadoraNome: 'Mercado Pago Instituição de Pagamento Ltda.',
+    processadoraCnpj: '10.573.521/0001-91',
+    produtorNome: 'Mapa da Fluência',
+    produtorCnpj: '', // Opcional: preencha com seu CNPJ caso queira exibir também o CNPJ do produtor
+    notaParcelamento: '*Parcelamento no cartão em até 12x com tarifa da operadora',
+    copyright: 'Mapa da Fluência © 2026 - Todos os direitos reservados',
   },
 
-  // 7. INTEGRAÇÃO MERCADO PAGO BRICKS + SUPABASE (não precisa alterar)
+  // 7. MERCADO PAGO BRICKS + SUPABASE (não precisa alterar)
   pagamento: {
     publicKey: 'APP_USR-e77e13c9-a0d3-4a59-8c84-60715b47a7a6',
     apiBase: 'https://athcbmpgridcnpseqeia.supabase.co/functions/v1',
     pix: true,
     cartaoCredito: true,
-    maxParcelas: 6,
+    maxParcelas: 12,
     urlObrigado: '/obrigado.html',
   },
 

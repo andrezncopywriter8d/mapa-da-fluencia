@@ -3,139 +3,204 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Checkout Seguro — Mapa da Fluência</title>
+  <title>Mapa da Fluência — Checkout Seguro</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="checkout.css?v=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="checkout.css?v=2" />
 </head>
 <body>
+  <!-- FAIXA VERMELHA DE URGÊNCIA NO TOPO -->
   <div class="ck-topbar" id="ck-topbar"></div>
-
-  <header class="ck-header">
-    <div class="ck-header-inner">
-      <a class="ck-brand" href="/">
-        <span class="ck-brand-dot"></span>
-        <span id="ck-brand-name">MAPA DA FLUÊNCIA</span>
-      </a>
-      <span class="ck-secure">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span id="ck-secure-text">Ambiente 100% seguro • Mercado Pago</span>
-      </span>
-    </div>
-  </header>
 
   <main class="ck-wrap">
     <div class="ck-grid" id="ck-grid">
-      <!-- COLUNA PRINCIPAL: DADOS + PAYMENT BRICK / PIX -->
+      <!-- COLUNA ESQUERDA: FORMULÁRIO + ORDER BUMPS + BRICK + RODAPÉ VERIFICADO -->
       <div class="ck-col-main">
-        <div class="ck-alert" id="ck-alert" role="alert"></div>
+        <div class="ck-main-card">
+          <div class="ck-alert" id="ck-alert" role="alert"></div>
 
-        <section class="ck-card" id="ck-customer-card">
-          <div class="ck-step-head">
-            <span class="ck-step-num">1</span>
-            <div>
-              <h2>Seus dados para envio do acesso</h2>
-              <p class="ck-step-sub">Enviaremos seu login e senha automaticamente para este e-mail.</p>
+          <!-- 01 DADOS PESSOAIS -->
+          <section id="ck-step-1">
+            <div class="ck-section-head">
+              <h2 class="ck-section-title">
+                <span class="ck-step-num">01</span> Dados Pessoais
+              </h2>
+              <span class="ck-country-pill" aria-label="País Brasil">🇧🇷 Brasil</span>
+            </div>
+
+            <div class="ck-fields">
+              <div class="ck-field-full">
+                <input class="ck-input" id="ck-name" type="text" autocomplete="name" placeholder="Digite seu nome completo" required />
+              </div>
+              <div class="ck-field-full">
+                <input class="ck-input" id="ck-email" type="email" autocomplete="email" placeholder="E-mail que receberá o produto" required />
+              </div>
+              <div class="ck-input-wrap" id="ck-phone-wrap">
+                <span class="ck-flag-prefix" aria-hidden="true">🇧🇷</span>
+                <input class="ck-input ck-input-phone" id="ck-phone" type="tel" autocomplete="tel" placeholder="Telefone" />
+              </div>
+              <div id="ck-cpf-wrap">
+                <input class="ck-input" id="ck-cpf" type="text" inputmode="numeric" placeholder="CPF ou CNPJ" maxlength="18" />
+              </div>
+            </div>
+          </section>
+
+          <!-- ORDER BUMPS (Aproveite e Compre Junto — estilo Greenn ouro tracejado) -->
+          <section class="ck-bumps-section" id="ck-bumps-section">
+            <p class="ck-bumps-heading">Aproveite e Compre Junto:</p>
+            <div class="ck-bumps-list" id="ck-bumps"></div>
+          </section>
+
+          <!-- 02 PAGAMENTO (Mercado Pago Payment Brick — Pix + Cartão até 12x) -->
+          <section id="ck-payment-card">
+            <div class="ck-section-head">
+              <h2 class="ck-section-title">
+                <span class="ck-step-num">02</span> Pagamento
+              </h2>
+            </div>
+            <div class="ck-loading" id="ck-brick-loading">Carregando pagamento seguro do Mercado Pago (Pix e Cartão em até 12x)...</div>
+            <div id="mp-payment-brick"></div>
+
+            <div class="ck-inline-lock">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z"/></svg>
+              <span>Informações seguras e criptografadas</span>
+            </div>
+          </section>
+
+          <!-- TELA DE PIX (QR CODE + COPIA E COLA + DETECÇÃO AUTOMÁTICA) -->
+          <section class="ck-pix-panel" id="ck-pix-panel">
+            <div class="ck-pix-status">
+              <span class="ck-pulse"></span>
+              Aguardando confirmação automática do Pix...
+            </div>
+            <h2 style="margin:6px 0 4px;font-family:Montserrat,sans-serif;font-size:20px;font-weight:800">Escaneie o QR Code ou copie o código</h2>
+            <p style="margin:0 0 8px;font-size:14px;color:var(--ck-muted)">
+              Valor exato: <strong id="ck-pix-amount" style="color:var(--ck-text)">R$ 37,90</strong>
+            </p>
+            <img class="ck-pix-qr" id="ck-pix-qr" alt="QR Code Pix Mercado Pago" />
+            <textarea class="ck-pix-code" id="ck-pix-code" rows="3" readonly aria-label="Código Pix copia e cola"></textarea>
+            <button type="button" class="ck-btn-copy" id="ck-pix-copy">Copiar código Pix</button>
+            <p style="margin:12px 0 0;font-size:12.5px;color:var(--ck-muted);line-height:1.5">
+              Assim que você pagar no app do seu banco, esta página confirma automaticamente e envia seu acesso vitalício por e-mail.
+            </p>
+            <button type="button" class="ck-btn-secondary" id="ck-pix-back">← Escolher outra forma de pagamento</button>
+          </section>
+        </div>
+
+        <!-- RODAPÉ DE SEGURANÇA, SELOS, BANDEIRAS, TERMOS E CNPJ -->
+        <footer class="ck-footer" id="ck-footer">
+          <p class="ck-legal-text" id="ck-legal-line-1"></p>
+          <p class="ck-legal-text" id="ck-legal-line-2"></p>
+
+          <div class="ck-trust-seals">
+            <div class="ck-seal-item">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+              <span class="ck-seal-sub">Compra</span>
+              <span class="ck-seal-strong ck-seal-green">SEGURA</span>
+            </div>
+            <div class="ck-seal-item">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3886f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+              <span class="ck-seal-sub">Produto</span>
+              <span class="ck-seal-strong ck-seal-blue">REVISADO</span>
+            </div>
+            <div class="ck-seal-item">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span class="ck-seal-sub">Dados</span>
+              <span class="ck-seal-strong ck-seal-gray">PROTEGIDOS</span>
             </div>
           </div>
-          <div class="ck-fields">
-            <div class="ck-field-full">
-              <label class="ck-label" for="ck-name">Nome completo *</label>
-              <input class="ck-input" id="ck-name" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" required />
-            </div>
-            <div class="ck-field-full">
-              <label class="ck-label" for="ck-email">Seu melhor e-mail *</label>
-              <input class="ck-input" id="ck-email" type="email" autocomplete="email" placeholder="Ex.: voce@gmail.com" required />
-              <div class="ck-field-hint">Confira se está escrito corretamente — seu acesso vitalício chega nele.</div>
-            </div>
-            <div class="ck-field-full" id="ck-phone-wrap">
-              <label class="ck-label" for="ck-phone">WhatsApp (opcional)</label>
-              <input class="ck-input" id="ck-phone" type="tel" autocomplete="tel" placeholder="(11) 99999-9999" />
+
+          <div class="ck-brands-row">
+            <span class="ck-rate-note" id="ck-rate-note">*Parcelamento no cartão em até 12x com tarifa da operadora</span>
+            <div class="ck-brands-logos" aria-label="Segurança e bandeiras aceitas">
+              <span class="ck-brand-chip">Mercado Pago</span>
+              <span class="ck-brand-chip pci">PCI DSS</span>
+              <span class="ck-brand-chip">VISA</span>
+              <span class="ck-brand-chip">Mastercard</span>
+              <span class="ck-brand-chip">Hipercard</span>
+              <span class="ck-brand-chip">Elo</span>
+              <span class="ck-brand-chip">Pix</span>
+              <span class="ck-brand-chip">SSL 256-bit</span>
             </div>
           </div>
 
-          <div class="ck-bumps" id="ck-bumps"></div>
-        </section>
-
-        <section class="ck-card" id="ck-payment-card">
-          <div class="ck-step-head">
-            <span class="ck-step-num">2</span>
-            <div>
-              <h2>Pagamento</h2>
-              <p class="ck-step-sub">Pix (liberação imediata) ou Cartão de Crédito em até 6x.</p>
-            </div>
-          </div>
-          <div class="ck-loading" id="ck-brick-loading">Carregando opções seguras do Mercado Pago...</div>
-          <div id="mp-payment-brick"></div>
-        </section>
-
-        <section class="ck-card ck-pix-panel" id="ck-pix-panel">
-          <div class="ck-pix-status">
-            <span class="ck-pulse"></span>
-            Aguardando confirmação automática do Pix...
-          </div>
-          <h2 style="margin:6px 0 4px;font-size:20px;font-weight:900">Escaneie o QR Code ou copie o código</h2>
-          <p style="margin:0 0 8px;font-size:14px;color:var(--ck-muted)">
-            Valor exato: <strong id="ck-pix-amount" style="color:var(--ck-text)">R$ 37,90</strong>
-          </p>
-          <img class="ck-pix-qr" id="ck-pix-qr" alt="QR Code Pix Mercado Pago" />
-          <textarea class="ck-pix-code" id="ck-pix-code" rows="3" readonly aria-label="Código Pix copia e cola"></textarea>
-          <button type="button" class="ck-btn-copy" id="ck-pix-copy">Copiar código Pix</button>
-          <p style="margin:12px 0 0;font-size:12.5px;color:var(--ck-muted);line-height:1.5">
-            Assim que você concluir no app do seu banco, esta página detecta automaticamente em segundos e envia seu acesso por e-mail.
-          </p>
-          <button type="button" class="ck-btn-secondary" id="ck-pix-back">← Escolher outra forma de pagamento</button>
-        </section>
+          <div class="ck-copyright" id="ck-copyright"></div>
+        </footer>
       </div>
 
-      <!-- COLUNA LATERAL: RESUMO + GARANTIA -->
+      <!-- COLUNA DIREITA: CARD COMPRA 100% SEGURA + 12X + GARANTIA + AUTOR -->
       <aside class="ck-col-summary">
-        <div class="ck-card" id="ck-summary-card">
-          <div class="ck-prod-row">
-            <img class="ck-prod-thumb" id="ck-prod-img" src="assets/mapa_1.jpg?v=5" alt="Mapa da Fluência" />
-            <div>
-              <span class="ck-badge-off" id="ck-prod-badge">61% OFF</span>
-              <h3 class="ck-prod-name" id="ck-prod-name">Mapa da Fluência</h3>
-              <p class="ck-prod-sub" id="ck-prod-sub"></p>
+        <div class="ck-summary-card">
+          <div class="ck-summary-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3Zm-1 14-3.5-3.5 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6Z"/></svg>
+            <span>COMPRA 100% SEGURA</span>
+          </div>
+
+          <div class="ck-summary-body">
+            <div class="ck-prod-head">
+              <img class="ck-prod-thumb" id="ck-prod-img" src="assets/mapa_1.jpg?v=5" alt="Mapa da Fluência" />
+              <div>
+                <h1 class="ck-prod-title" id="ck-prod-name">Mapa da Fluência</h1>
+                <p class="ck-prod-price-12x" id="ck-prod-price-12x">12x de R$ 3,90</p>
+                <p class="ck-prod-price-cash" id="ck-prod-price-cash">à vista R$ 37,90</p>
+              </div>
+            </div>
+
+            <div class="ck-selected-bumps" id="ck-selected-bumps"></div>
+
+            <div class="ck-summary-divider"></div>
+
+            <div class="ck-meta-list">
+              <div class="ck-meta-item" id="ck-meta-garantia">
+                <svg class="ck-meta-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <div>
+                  <p class="ck-meta-label">Garantia</p>
+                  <p class="ck-meta-value" id="ck-val-garantia">7 dias de garantia</p>
+                </div>
+              </div>
+              <div class="ck-meta-item">
+                <svg class="ck-meta-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                <div>
+                  <p class="ck-meta-label">Autor</p>
+                  <p class="ck-meta-value" id="ck-val-autor">Mapa da Fluência</p>
+                </div>
+              </div>
+              <div class="ck-meta-item">
+                <svg class="ck-meta-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+                <div>
+                  <p class="ck-meta-label">E-mail</p>
+                  <p class="ck-meta-value" id="ck-val-email">contatomapadafluenciabr@gmail.com</p>
+                </div>
+              </div>
+              <div class="ck-meta-item">
+                <svg class="ck-meta-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <div>
+                  <p class="ck-meta-label">Entrega</p>
+                  <p class="ck-meta-value" id="ck-val-entrega">Acesso imediato por e-mail</p>
+                </div>
+              </div>
             </div>
           </div>
-
-          <div class="ck-divider"></div>
-          <ul class="ck-list" id="ck-deliverables"></ul>
-          <div class="ck-divider"></div>
-
-          <div id="ck-price-lines"></div>
-          <div class="ck-price-total">
-            <span style="font-size:14px;font-weight:700">Total a pagar</span>
-            <div>
-              <span class="ck-price-old" id="ck-price-old"></span>
-              <strong id="ck-price-total">R$ 37,90</strong>
-            </div>
-          </div>
-          <p style="margin:6px 0 0;font-size:12px;color:var(--ck-muted);text-align:right">Pagamento único • Sem mensalidade</p>
-        </div>
-
-        <div class="ck-card ck-guarantee" id="ck-guarantee" style="margin-top:16px">
-          <div class="ck-guarantee-icon">7d</div>
-          <div>
-            <h3 id="ck-guarantee-title">Garantia Incondicional de 7 Dias</h3>
-            <p id="ck-guarantee-text"></p>
-          </div>
-        </div>
-
-        <div class="ck-seals" id="ck-seals">
-          <span>🔒 Criptografia SSL</span>
-          <span>⚡ Entrega imediata por e-mail</span>
-          <span>💳 Processado por Mercado Pago</span>
         </div>
       </aside>
     </div>
   </main>
 
+  <!-- MODAL TERMOS DE USO / POLÍTICA DE PRIVACIDADE -->
+  <div class="ck-modal-bg" id="ck-modal-bg" role="dialog" aria-modal="true">
+    <div class="ck-modal">
+      <div class="ck-modal-head">
+        <h3 id="ck-modal-title">Termos de Uso</h3>
+        <button type="button" class="ck-modal-close" id="ck-modal-close" aria-label="Fechar">×</button>
+      </div>
+      <div class="ck-modal-body" id="ck-modal-body"></div>
+    </div>
+  </div>
+
   <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="checkout-config.js?v=1"></script>
-  <script src="checkout.js?v=1"></script>
+  <script src="checkout-config.js?v=2"></script>
+  <script src="checkout.js?v=2"></script>
 </body>
 </html>
