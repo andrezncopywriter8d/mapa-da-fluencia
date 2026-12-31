@@ -229,6 +229,17 @@
         brickController.update({ amount: calcTotal() });
       }
     });
+
+    // Se vier ?bump=<id> da área de membros, já marca o adicional automaticamente
+    const preBump = urlParams.get('bump');
+    if (preBump) {
+      const preCb = bumpsWrap.querySelector(`input[value="${CSS.escape(preBump)}"]`);
+      if (preCb) {
+        preCb.checked = true;
+        selectedBumpIds.add(preBump);
+        preCb.closest('.ck-bump-card')?.classList.add('checked');
+      }
+    }
   } else if (bumpsSection) {
     bumpsSection.remove();
   }
