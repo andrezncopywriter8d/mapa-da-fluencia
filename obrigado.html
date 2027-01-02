@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Compra Aprovada — Mapa da Fluência</title>
+  <title>Consultar compra — Mapa da Fluência</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,27 +26,51 @@
 </head>
 <body>
   <main class="card">
+    <div id="pending" aria-live="polite">
+      <p class="eyebrow">Mapa da Fluência</p>
+      <h1>Consulte sua compra</h1>
+      <p id="status">A confirmação chega por e-mail após a aprovação do pagamento.</p>
+    </div>
+    <div id="confirmed" hidden>
     <div class="check">✓</div>
     <p class="eyebrow">Pagamento aprovado</p>
     <h1>Bem-vindo(a) ao Mapa da Fluência!</h1>
-    <p>Seu acesso vitalício já foi liberado e enviado automaticamente para o e-mail informado na compra.</p>
+    <p>Seu acesso vitalício está liberado. Procure as instruções no e-mail da compra.</p>
     <div class="box">
       <strong>Como entrar agora:</strong><br>
       1. Abra sua caixa de entrada e procure o e-mail de <strong>acesso@mapadafluencia.site</strong> (verifique também Promoções ou Spam).<br>
       2. Clique no botão <strong>"Criar minha senha e acessar agora"</strong>.<br>
       3. Ou acesse direto a área de membros abaixo e toque em <em>"Reenviar link de acesso"</em>.
     </div>
+    </div>
     <a class="btn" href="https://app.mapadafluencia.site/#login">Acessar minha Área de Membros →</a>
     <p class="meta" id="order-meta">
       Precisa de ajuda? Escreva para <a href="mailto:contatomapadafluenciabr@gmail.com">contatomapadafluenciabr@gmail.com</a>.
     </p>
   </main>
+  <script src="checkout-config.js?v=3"></script>
   <script>
-    const pid = new URLSearchParams(location.search).get('payment_id');
-    if (pid) {
-      const m = document.getElementById('order-meta');
-      m.innerHTML = 'Pedido #' + String(pid).replace(/[^0-9]/g, '') + ' • ' + m.innerHTML;
-    }
+    (async () => {
+      const p=new URLSearchParams(location.hash.slice(1));
+      let local={};
+      try {local=JSON.parse(sessionStorage.getItem('mdf_last_order'))||{};} catch {}
+      const id=p.get('id')||new URLSearchParams(location.search).get('payment_id');
+      const event=p.get('event')||(String(local.paymentId)===id && local.eventId);
+      if(!/^\d{5,20}$/.test(id)||!event) return;
+      history.replaceState(null,'','/obrigado?payment_id='+id);
+      const status=document.getElementById('status');
+      status.textContent='Verificando seu pagamento…';
+      try {
+        const r=await fetch(window.CHECKOUT_CONFIG.pagamento.apiBase+'/mp-payment-status?id='+id,{
+          headers:{'X-Order-Event':event},cache:'no-store',signal:AbortSignal.timeout(12000)
+        });
+        if(!r.ok)throw Error();
+        const order=await r.json();
+        if(order.status!=='approved'||String(order.id)!==id||order.event_id!==event)throw Error();
+        document.getElementById('pending').hidden=true;
+        document.getElementById('confirmed').hidden=false;
+      } catch {status.textContent='Não foi possível confirmar o pagamento. Confira o e-mail da compra ou fale com o suporte antes de pagar novamente.';}
+    })();
   </script>
 </body>
 </html>

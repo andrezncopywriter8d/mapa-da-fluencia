@@ -19,12 +19,8 @@
     Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
   const prod = cfg.produto;
-  const parcelasN = prod.parcelasExibicao || 12;
-  const fator12x = prod.fatorParcela12x || 0.102902;
-  const fmtParcela = (valorVista) => `${parcelasN}x de ${fmtBrl(valorVista * fator12x)}`;
-
   // 2. Meta Pixel (PageView + InitiateCheckout)
-  const pixelId = cfg.tracking?.metaPixelId;
+  const pixelId = window.mdfMeasure && cfg.tracking?.metaPixelId;
   if (pixelId && !window.fbq) {
     const pixel = function (...args) {
       if (pixel.callMethod) pixel.callMethod(...args);
@@ -42,12 +38,17 @@
     window.fbq('set', 'autoConfig', false, pixelId);
     window.fbq('init', pixelId);
     window.fbq('trackSingle', pixelId, 'PageView');
+  }
+  let initiated=false;
+  function startCheckout() {
+    if (initiated || !pixelId || !window.fbq) return;
+    initiated=true;
     window.fbq('trackSingle', pixelId, 'InitiateCheckout', {
       content_ids: [prod.id],
       content_type: 'product',
       content_name: prod.nome,
       currency: 'BRL',
-      value: prod.preco,
+      value: calcTotal(),
       num_items: 1,
     });
   }
@@ -59,11 +60,10 @@
     if (urlParams.get(k)) utms[k] = urlParams.get(k);
   }
 
-  // 4. Barra vermelha de urgência no topo (00h : 12m : 00s)
+  // 4. Condições do produto
   const est = cfg.estrutura || {};
   const topbarEl = document.getElementById('ck-topbar');
   if (est.mostrarBarraTopo && topbarEl) {
-    const mins = est.minutosTimer || 12;
     topbarEl.innerHTML = `
       <div class="ck-topbar-inner">
         <div class="ck-topbar-left">
@@ -75,20 +75,8 @@
             <p class="ck-topbar-sub">${cfg.barraTopo?.subtitulo || ''}</p>
           </div>
         </div>
-        ${est.mostrarTimer ? `<div class="ck-timer-box" id="ck-timer">00h : ${String(mins).padStart(2, '0')}m : 00s</div>` : ''}
       </div>
     `;
-    if (est.mostrarTimer) {
-      let secs = mins * 60;
-      const timerEl = document.getElementById('ck-timer');
-      setInterval(() => {
-        if (secs > 0) secs -= 1;
-        const h = String(Math.floor(secs / 3600)).padStart(2, '0');
-        const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
-        const s = String(secs % 60).padStart(2, '0');
-        if (timerEl) timerEl.textContent = `${h}h : ${m}m : ${s}s`;
-      }, 1000);
-    }
   } else if (topbarEl) {
     topbarEl.remove();
   }
@@ -143,7 +131,7 @@
         modalTitle.textContent = 'Política de Privacidade (LGPD)';
         modalBody.innerHTML = `
           <p>Respeitamos sua privacidade conforme a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).</p>
-          <p><strong>Dados coletados:</strong> nome, e-mail, telefone e CPF/CNPJ são utilizados exclusivamente para processar seu pagamento junto ao Mercado Pago, liberar sua conta individual na área de membros e prestar suporte.</p>
+          <p><strong>Dados coletados:</strong> nome, e-mail, telefone e CPF/CNPJ são utilizados para processar seu pagamento junto ao Mercado Pago, liberar sua conta individual na área de membros e prestar suporte. Também enviamos links e orientações de estudo pelo Resend. Um Pix pendente pode gerar um lembrete.</p><p>Para medir campanhas, compartilhamos com a Meta eventos, origem, cookies, navegador, valor e identificadores derivados do nome e e-mail. Ajuste a medição nas preferências no fim da página.</p>
           <p><strong>Segurança:</strong> os dados do seu cartão são criptografados diretamente pelo Mercado Pago (certificação PCI DSS) e nunca são armazenados em nossos servidores.</p>
           <p>Para dúvidas ou solicitação de exclusão de dados, escreva para <strong>${prod.emailSuporte}</strong>.</p>
         `;
@@ -160,6 +148,8 @@
   const bumpsSection = document.getElementById('ck-bumps-section');
   const bumpsWrap = document.getElementById('ck-bumps');
   let brickController = null;
+  let inFlight = false;
+  let retryOrder;
 
   function calcTotal() {
     let total = Number(prod.preco || 37.9);
@@ -171,8 +161,8 @@
 
   function renderPriceSummary() {
     const total = calcTotal();
-    document.getElementById('ck-prod-price-12x').textContent = fmtParcela(total);
-    document.getElementById('ck-prod-price-cash').textContent = `à vista ${fmtBrl(total)}`;
+    document.getElementById('ck-prod-price-12x').textContent = fmtBrl(total);
+    document.getElementById('ck-prod-price-cash').textContent = `À vista · Parcelas no cartão`;
 
     const selWrap = document.getElementById('ck-selected-bumps');
     const rows = [];
@@ -196,15 +186,15 @@
             <input class="ck-bump-checkbox" type="checkbox" value="${b.id}" />
             <span>${b.ctaHeader || 'Sim, desejo adicionar!'}</span>
           </span>
-          <span class="ck-bump-header-price">${fmtParcela(b.preco)}</span>
+          <span class="ck-bump-header-price">${fmtBrl(b.preco)}</span>
         </div>
         <div class="ck-bump-body">
           <img class="ck-bump-thumb" src="${b.imagem || prod.imagem}" alt="${b.titulo}" />
           <div>
             <p class="ck-bump-title">${b.titulo}</p>
             <div class="ck-bump-price-row">
-              <span class="ck-bump-price-main">${fmtParcela(b.preco)}</span>
-              <span class="ck-bump-price-cash">(à vista ${fmtBrl(b.preco)})</span>
+              <span class="ck-bump-price-main">${fmtBrl(b.preco)}</span>
+              <span class="ck-bump-price-cash">adicionais à vista</span>
             </div>
             <p class="ck-bump-desc">${b.descricao}</p>
           </div>
@@ -230,16 +220,6 @@
       }
     });
 
-    // Se vier ?bump=<id> da área de membros, já marca o adicional automaticamente
-    const preBump = urlParams.get('bump');
-    if (preBump) {
-      const preCb = bumpsWrap.querySelector(`input[value="${CSS.escape(preBump)}"]`);
-      if (preCb) {
-        preCb.checked = true;
-        selectedBumpIds.add(preBump);
-        preCb.closest('.ck-bump-card')?.classList.add('checked');
-      }
-    }
   } else if (bumpsSection) {
     bumpsSection.remove();
   }
@@ -295,7 +275,10 @@
     }
   }
 
-  function finishPurchase(paymentId, amount, eventId, email) {
+  let finished = false;
+  function finishPurchase(paymentId, amount, eventId) {
+    if (finished) return;
+    finished = true;
     stopPolling();
     if (pixelId && window.fbq) {
       window.fbq(
@@ -316,15 +299,15 @@
     try {
       sessionStorage.setItem(
         'mdf_last_order',
-        JSON.stringify({ paymentId, amount, email, at: Date.now() })
+        JSON.stringify({ paymentId, eventId, at: Date.now() })
       );
     } catch {}
     const next = new URL(cfg.pagamento.urlObrigado || '/obrigado.html', location.origin);
-    next.searchParams.set('payment_id', String(paymentId));
+    next.hash = new URLSearchParams({id: paymentId, event: eventId}).toString();
     location.href = next.href;
   }
 
-  function showPixScreen(data, email) {
+  function showPixScreen(data) {
     document.getElementById('ck-payment-card').style.display = 'none';
     if (bumpsSection) bumpsSection.style.display = 'none';
     const pixPanel = document.getElementById('ck-pix-panel');
@@ -363,19 +346,45 @@
 
     pixPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+    monitor(data,true);
+  }
+
+  function monitor(data, pix) {
     stopPolling();
-    pollTimer = setInterval(async () => {
+    const limit = pix ? Date.parse(data.expires_at) || Date.now()+1800000 : Date.now()+300000;
+    let busy=false;
+    const timer = pollTimer = setInterval(async () => {
+      if (busy) return;
+      busy=true;
       try {
-        const res = await fetch(
-          `${cfg.pagamento.apiBase}/mp-payment-status?id=${encodeURIComponent(data.id)}`
-        );
-        if (!res.ok) return;
-        const st = await res.json();
-        if (st.status === 'approved') {
-          finishPurchase(data.id, data.amount, data.event_id, email);
+        const r=await fetch(cfg.pagamento.apiBase+'/mp-payment-status?id='+encodeURIComponent(data.id),{
+          headers:{'X-Order-Event':data.event_id},cache:'no-store',signal:AbortSignal.timeout(9000)
+        });
+        if (timer!==pollTimer) return;
+        const st = r.ok ? await r.json() : {};
+        if (timer!==pollTimer) return;
+        if (st.status==='approved') return finishPurchase(data.id,Number(st.amount),st.event_id);
+        if (['cancelled','canceled','expired','refunded','charged_back','rejected'].includes(st.status)) {
+          stopPolling();
+          if (pix) document.getElementById('ck-pix-back').click();
+          else document.getElementById('ck-payment-card').style.display='block';
+          showAlert('Pagamento cancelado, vencido ou recusado. Confira o aplicativo do banco antes de tentar novamente.');
+          return;
         }
-      } catch {}
-    }, 3000);
+      } catch {} finally { busy=false; }
+      if (timer===pollTimer && Date.now()>=limit) {
+        stopPolling();
+        if (pix) document.getElementById('ck-pix-panel').classList.remove('active');
+        showAlert((pix?'O prazo do Pix acabou. ':'Pagamento em análise. ')+'Se houve débito, aguarde o e-mail de acesso e não pague novamente. Em caso de dúvida, fale com o suporte.','info');
+        if (pix) {
+          const back=document.createElement('button');
+          back.className='ck-btn-secondary';
+          back.textContent='Não paguei, quero tentar de novo';
+          back.onclick=()=>{clearAlert();document.getElementById('ck-pix-back').click();};
+          alertEl.append(back);
+        }
+      }
+    },3000);
   }
 
   // 10. Inicializa Mercado Pago Payment Brick (até 12x + Pix + visual azul Greenn)
@@ -399,7 +408,7 @@
           },
         },
         texts: {
-          formTitle: '',
+          formTitle: 'Forma de pagamento',
           formSubmit: 'Comprar agora',
         },
       },
@@ -414,13 +423,11 @@
       brickController = await bricksBuilder.create('payment', 'mp-payment-brick', {
         initialization: {
           amount: calcTotal(),
-          payer: {
-            email: (emailInput.value || '').trim() || undefined,
-          },
         },
         customization,
         callbacks: {
           onReady: () => {
+            startCheckout();
             document.getElementById('ck-brick-loading')?.remove();
           },
           onError: (err) => {
@@ -443,8 +450,12 @@
               };
             }
 
-            const eventId = `purchase_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-            const idempotencyKey = (crypto.randomUUID && crypto.randomUUID()) || eventId;
+            if (inFlight) return;
+            inFlight = true;
+            try {
+            const signature = JSON.stringify([customer.email,Array.from(selectedBumpIds).sort(),formData.payment_method_id,formData.installments]);
+            if (retryOrder?.signature !== signature) retryOrder={signature,eventId:'purchase_'+crypto.randomUUID(),idempotencyKey:crypto.randomUUID()};
+            const {eventId,idempotencyKey}=retryOrder;
             const getCookie = (n) => {
               const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
               return m ? decodeURIComponent(m[1]) : '';
@@ -462,20 +473,22 @@
                 formData: enrichedFormData,
                 customer,
                 orderBumps: Array.from(selectedBumpIds),
-                utms,
-                metaBrowser,
+                utms:window.mdfMeasure ? utms : {},
+                metaOptOut:!window.mdfMeasure,
+                metaBrowser:window.mdfMeasure ? metaBrowser : {},
                 eventId,
                 idempotencyKey,
               }),
             });
 
             const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok || res.status===400 && ![408,409,429].includes(data.mp_status) && !(data.mp_status>=500)) retryOrder=null;
             if (!res.ok || !data.ok) {
               showAlert(data.message || 'Não foi possível processar o pagamento. Verifique os dados e tente novamente.');
               return Promise.reject(new Error(data.error || 'payment_failed'));
             }
 
-            if (data.status === 'approved') {
+            if (data.status === 'approved' && !data.delivery_pending) {
               finishPurchase(data.id, data.amount, data.event_id, customer.email);
               return;
             }
@@ -485,9 +498,12 @@
               return;
             }
 
-            if (data.status === 'in_process' || data.status === 'pending') {
+            if (data.status === 'in_process' || data.status === 'pending' || data.delivery_pending) {
+              document.getElementById('ck-payment-card').style.display='none';
+              if (bumpsSection) bumpsSection.style.display='none';
+              monitor(data,false);
               showAlert(
-                data.message || 'Seu pagamento está em processamento. Assim que aprovar, enviaremos seu acesso por e-mail.',
+                'Seu pagamento está em processamento. Assim que aprovar, enviaremos seu acesso por e-mail.',
                 'info'
               );
               return;
@@ -495,6 +511,10 @@
 
             showAlert(data.message || 'Pagamento não aprovado. Tente outro cartão ou pague via Pix.');
             return Promise.reject(new Error(data.status_detail || 'rejected'));
+            } catch (e) {
+              showAlert('Não foi possível consultar o pagamento. Confira o banco e seu e-mail antes de tentar novamente.');
+              throw e;
+            } finally {inFlight=false;}
           },
         },
       });

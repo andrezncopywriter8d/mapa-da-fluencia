@@ -2,15 +2,13 @@
  * ============================================================================
  * CHECKOUT PERSONALIZÁVEL — MAPA DA FLUÊNCIA (MODELADO NO ESTILO GREENN + MP BRICKS)
  * ============================================================================
- * Você pode alterar cores, fontes, textos, timer, dados do produtor, CNPJ,
+ * Você pode alterar cores, fontes, textos, dados do produtor, CNPJ,
  * parcelas (12x) e Order Bumps diretamente aqui, sem mexer em checkout.js.
  */
 window.CHECKOUT_CONFIG = {
   // 1. ESTRUTURA (ligue/desligue qualquer seção)
   estrutura: {
     mostrarBarraTopo: true,
-    mostrarTimer: true,
-    minutosTimer: 12,
     mostrarOrderBumps: true,
     mostrarGarantia: true,
     mostrarRodapeSeguranca: true,
@@ -32,10 +30,10 @@ window.CHECKOUT_CONFIG = {
     brickTheme: 'default',        // 'default' | 'dark' | 'flat' | 'bootstrap'
   },
 
-  // 3. FAIXA VERMELHA DE URGÊNCIA NO TOPO
+  // 3. FAIXA DE INFORMAÇÕES NO TOPO
   barraTopo: {
-    titulo: 'Aproveite a Oferta!',
-    subtitulo: 'Oferta especial com acesso vitalício se encerrando!',
+    titulo: 'Mapa da Fluência',
+    subtitulo: 'Pagamento único · Acesso vitalício · Garantia de 7 dias',
   },
 
   // 4. PRODUTO PRINCIPAL + EXIBIÇÃO 12X
@@ -44,8 +42,6 @@ window.CHECKOUT_CONFIG = {
     nome: 'Mapa da Fluência — 310 Mapas Mentais de Inglês',
     imagem: 'assets/mapa_1.jpg?v=5',
     preco: 37.90,
-    parcelasExibicao: 12,
-    fatorParcela12x: 0.102902, // ~3,39% a.m. → R$ 37,90 = 12x de R$ 3,90
     garantia: '7 dias de garantia',
     autor: 'Mapa da Fluência',
     emailSuporte: 'contatomapadafluenciabr@gmail.com',
@@ -88,9 +84,9 @@ window.CHECKOUT_CONFIG = {
     {
       id: 'bump_pronuncia_guiada',
       ativo: true,
-      titulo: 'Guia Prático de Pronúncia & Shadowing (Áudio + PDF)',
+      titulo: 'Guia Prático de Pronúncia & Shadowing (PDF)',
       descricao:
-        'Treine sua pronúncia com a técnica de Shadowing. Ouça, repita e acompanhe frases reais em inglês para desenvolver uma fala mais natural, melhorar o ritmo e ganhar confiança ao conversar.',
+        'Guia em PDF com 60 frases para praticar. Use os áudios que já fazem parte do curso.',
       imagem: 'assets/mapa_did.jpg?v=5',
       preco: 17.90,
       ctaHeader: 'Sim, desejo adicionar!',
@@ -114,7 +110,7 @@ window.CHECKOUT_CONFIG = {
     pix: true,
     cartaoCredito: true,
     maxParcelas: 12,
-    urlObrigado: '/obrigado.html',
+    urlObrigado: '/obrigado',
   },
 
   // 8. TRACKING

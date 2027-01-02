@@ -157,7 +157,7 @@
 
   const pixelId = '1181139254665216';
   const product = {
-    content_ids: ['219896'],
+    content_ids: ['mapa_da_fluencia'],
     content_type: 'product',
     content_name: 'Mapa da Fluência',
     currency: 'BRL',
@@ -187,21 +187,18 @@
     window.fbq('trackSingle', pixelId, 'PageView');
     window.fbq('trackSingle', pixelId, 'ViewContent', product);
   }
-  startPixel();
+  if (window.mdfMeasure) startPixel();
 
   const oferta = window.oferta;
   if (!oferta?.ativa || !oferta.checkout) return;
   const params = new URLSearchParams(location.search);
   const checkout = new URL(oferta.checkout, location.origin);
   for (const key of ['utm_source','utm_campaign','utm_medium','utm_content','utm_term','utm_id','fbclid','gclid']) {
-    if (params.get(key)) checkout.searchParams.set(key, params.get(key));
+    if (window.mdfMeasure && params.get(key)) checkout.searchParams.set(key, params.get(key));
   }
   document.querySelectorAll('a[data-checkout="true"]').forEach(link => {
     link.href = checkout.href;
     link.removeAttribute('target');
-    link.addEventListener('click', () => {
-      if (tracking) window.fbq('trackSingle', pixelId, 'InitiateCheckout', { ...product, num_items: 1 });
-    });
     link.removeAttribute('aria-disabled');
     link.textContent = 'Quero adquirir agora — R$ 37,90';
   });
